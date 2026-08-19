@@ -1,0 +1,23 @@
+# --- document loading and splitting ---
+langchain-community>=0.3.0
+langchain-text-splitters>=0.3.0
+pypdf>=4.0.0
+
+# --- embeddings (runs locally, no API key) ---
+langchain-huggingface>=0.1.0
+sentence-transformers>=3.0.0
+
+# --- vector database ---
+langchain-chroma>=0.1.4
+chromadb>=0.5.0
+
+# --- the LLM provider ---
+langchain-groq>=0.2.0
+
+# --- web API ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# --- config ---
+python-dotenv>=1.0.0

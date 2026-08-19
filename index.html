@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workshop — From Chatbot to RAG</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --purple: #7c3aed;
+            --purple-soft: #f5f3ff;
+            --green: #059669;
+            --green-soft: #ecfdf5;
+            --orange: #ea580c;
+            --orange-soft: #fff7ed;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+
+            --ide-bg: #1e1e1e;
+            --ide-head: #2d2d2d;
+
+            --font-main: 'Inter', sans-serif;
+            --font-head: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+            --radius: 10px;
+            --sidebar-w: 290px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 20px;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            font-size: 16px;
+        }
+
+        /* ============ LAYOUT ============ */
+        .layout {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 24px 18px 40px 24px;
+        }
+
+        .sidebar-brand {
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 17px;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .sidebar-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-group-title {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin: 20px 0 8px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 6px 10px;
+            margin-bottom: 2px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 6px;
+            border-left: 2px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .sidebar a:hover {
+            background: var(--bg-body);
+            color: var(--text-main);
+        }
+
+        .sidebar a.active {
+            color: var(--primary);
+            background: var(--primary-soft);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .content {
+            flex: 1;
+            min-width: 0;
+            padding: 48px 56px 120px;
+            max-width: 1020px;
+        }
+
+        /* ============ TYPOGRAPHY ============ */
+        h1 {
+            font-family: var(--font-head);
+            font-size: 40px;
+            line-height: 1.2;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-family: var(--font-head);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 56px 0 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: 19px;
+            font-weight: 650;
+            margin: 30px 0 10px;
+        }
+
+        h4 {
+            font-size: 15px;
+            font-weight: 650;
+            margin: 20px 0 8px;
+            color: var(--text-main);
+        }
+
+        p {
+            margin-bottom: 14px;
+            color: #334155;
+        }
+
+        ul,
+        ol {
+            margin: 0 0 16px 22px;
+            color: #334155;
+        }
+
+        li {
+            margin-bottom: 7px;
+        }
+
+        a {
+            color: var(--primary);
+        }
+
+        strong {
+            font-weight: 650;
+            color: var(--text-main);
+        }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.87em;
+            background: #eef2f7;
+            color: #b91c5c;
+            padding: 2px 6px;
+            border-radius: 5px;
+            border: 1px solid #e3e9f0;
+        }
+
+        .lead {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 26px;
+        }
+
+        /* ============ CARDS / BOXES ============ */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 26px;
+            margin-bottom: 22px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .meta-cell {
+            background: var(--bg-card);
+            padding: 14px 18px;
+        }
+
+        .meta-label {
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .meta-value {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .box {
+            border-radius: var(--radius);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-left: 4px solid;
+            font-size: 15px;
+        }
+
+        .box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .box ul {
+            margin-bottom: 0;
+        }
+
+        .box-title {
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .note {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .note .box-title {
+            color: var(--primary);
+        }
+
+        .warn {
+            background: var(--amber-soft);
+            border-color: #f59e0b;
+        }
+
+        .warn .box-title {
+            color: var(--amber);
+        }
+
+        .danger {
+            background: var(--red-soft);
+            border-color: var(--red);
+        }
+
+        .danger .box-title {
+            color: var(--red);
+        }
+
+        .tip {
+            background: var(--green-soft);
+            border-color: var(--green);
+        }
+
+        .tip .box-title {
+            color: var(--green);
+        }
+
+        .teach {
+            background: var(--purple-soft);
+            border-color: var(--purple);
+        }
+
+        .teach .box-title {
+            color: var(--purple);
+        }
+
+        .teach .say {
+            font-style: italic;
+            color: #4c1d95;
+            border-left: 2px solid #ddd6fe;
+            padding-left: 12px;
+            margin: 8px 0;
+        }
+
+        /* ============ TASK BLOCKS ============ */
+        .task {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin: 32px 0;
+            overflow: hidden;
+        }
+
+        .task-head {
+            background: linear-gradient(to right, var(--primary-soft), var(--bg-card));
+            padding: 18px 26px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .task-num {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: var(--font-head);
+            font-size: 16px;
+        }
+
+        .task-title {
+            font-family: var(--font-head);
+            font-size: 21px;
+            font-weight: 700;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .task-time {
+            font-size: 12px;
+            font-weight: 700;
+            background: #fff;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 4px 11px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .task-body {
+            padding: 22px 26px 26px;
+        }
+
+        .goal {
+            font-size: 15px;
+            background: var(--bg-body);
+            border-radius: 8px;
+            padding: 11px 16px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .goal b {
+            color: var(--primary);
+        }
+
+        /* ============ CODE WINDOWS ============ */
+        .win {
+            background: var(--ide-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin: 16px 0 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .win-head {
+            background: var(--ide-head);
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+
+        .dot.r {
+            background: #ff5f56;
+        }
+
+        .dot.y {
+            background: #ffbd2e;
+        }
+
+        .dot.g {
+            background: #27c93f;
+        }
+
+        .win-name {
+            flex: 1;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .copy-btn {
+            background: #3d3d3d;
+            border: none;
+            color: #cbd5e1;
+            width: 30px;
+            height: 26px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: #4d4d4d;
+            color: #fff;
+        }
+
+        .run-btn {
+            background: #166534;
+            border: none;
+            color: #ecfdf5;
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            font-family: var(--font-head);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        .run-btn i {
+            font-size: 10px;
+        }
+
+        .run-btn:hover {
+            background: #15803d;
+        }
+
+        .run-btn:disabled {
+            background: #3f3f46;
+            color: #a1a1aa;
+            cursor: wait;
+        }
+
+        .run-btn.done {
+            background: #1e3a5f;
+            color: #dbeafe;
+        }
+
+        .win.term {
+            background: #0c0c0c;
+            border-radius: 2px;
+            border: 1px solid #3f3f3f;
+            margin-bottom: 6px;
+        }
+
+        .win.term.running {
+            border-color: #5a5a5a;
+        }
+
+        .win.term .dots {
+            display: none;
+        }
+
+        .win.term .win-head {
+            background: #171717;
+            padding: 5px 8px 5px 10px;
+            border-bottom: 1px solid #0a0a0a;
+        }
+
+        .win.term .win-name {
+            text-align: left;
+            color: #f2f2f2;
+            font-family: 'Segoe UI', var(--font-main), sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .win.term .run-btn {
+            height: 22px;
+            font-size: 10px;
+            border-radius: 2px;
+            padding: 0 8px;
+        }
+
+        .win.term pre.code {
+            background: #0c0c0c;
+            color: #cccccc;
+            font-family: Consolas, "Lucida Console", monospace;
+            font-size: 15px;
+            line-height: 1.28;
+            padding: 6px 10px 14px;
+            min-height: 4.5em;
+            max-height: 440px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .win.term pre.code::-webkit-scrollbar {
+            width: 14px;
+            height: 14px;
+        }
+
+        .win.term pre.code::-webkit-scrollbar-track {
+            background: #0c0c0c;
+        }
+
+        .win.term pre.code::-webkit-scrollbar-thumb {
+            background: #4a4a4a;
+            border: 2px solid #0c0c0c;
+            border-radius: 0;
+        }
+
+        .term-cursor {
+            color: #cccccc;
+            font-weight: 400;
+            animation: cmd-blink 1.06s step-end infinite;
+        }
+
+        @keyframes cmd-blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .term-caption {
+            margin: 0 2px 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        pre.code {
+            margin: 0;
+            padding: 16px 18px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.62;
+            color: #d4d4d4;
+            overflow-x: auto;
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        pre.code::-webkit-scrollbar {
+            height: 9px;
+        }
+
+        pre.code::-webkit-scrollbar-track {
+            background: #262626;
+        }
+
+        pre.code::-webkit-scrollbar-thumb {
+            background: #4b4b4b;
+            border-radius: 4px;
+        }
+
+        /* python token colours (VS Code Dark+ feel) */
+        .t-com {
+            color: #6a9955;
+            font-style: italic;
+        }
+
+        .t-str {
+            color: #ce9178;
+        }
+
+        .t-kw {
+            color: #569cd6;
+        }
+
+        .t-num {
+            color: #b5cea8;
+        }
+
+        .t-dec {
+            color: #dcdcaa;
+        }
+
+        /* ============ ARCHITECTURE FLOW ============ */
+        .flow {
+            display: flex;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 0;
+            margin: 22px 0 10px;
+        }
+
+        .fnode {
+            flex: 1 1 128px;
+            min-width: 128px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 13px 11px;
+            text-align: center;
+            position: relative;
+        }
+
+        .fnode i {
+            font-size: 19px;
+            margin-bottom: 7px;
+            display: block;
+        }
+
+        .fnode .fname {
+            font-size: 13.5px;
+            font-weight: 650;
+            line-height: 1.3;
+        }
+
+        .fnode .flib {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            word-break: break-word;
+        }
+
+        .farrow {
+            flex: 0 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .fnode.p-blue {
+            border-top: 3px solid var(--primary);
+        }
+
+        .fnode.p-blue i {
+            color: var(--primary);
+        }
+
+        .fnode.p-purple {
+            border-top: 3px solid var(--purple);
+        }
+
+        .fnode.p-purple i {
+            color: var(--purple);
+        }
+
+        .fnode.p-green {
+            border-top: 3px solid var(--green);
+        }
+
+        .fnode.p-green i {
+            color: var(--green);
+        }
+
+        .fnode.p-orange {
+            border-top: 3px solid var(--orange);
+        }
+
+        .fnode.p-orange i {
+            color: var(--orange);
+        }
+
+        .fnode.p-slate {
+            border-top: 3px solid #64748b;
+        }
+
+        .fnode.p-slate i {
+            color: #64748b;
+        }
+
+        .flow-caption {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        /* ============ TABLES ============ */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 18px 0 24px;
+            font-size: 14.5px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        th {
+            background: #f1f5f9;
+            text-align: left;
+            padding: 11px 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 11px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: top;
+            color: #334155;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td code {
+            font-size: 12.5px;
+            white-space: nowrap;
+        }
+
+        .t-mins {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        /* ============ CHECKBOX PROGRESS ============ */
+        .chk {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--bg-body);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 9px 15px;
+            margin-top: 20px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .chk input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--green);
+        }
+
+        .chk.done {
+            background: var(--green-soft);
+            border-color: var(--green);
+            border-style: solid;
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .kbd {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            padding: 1px 6px;
+            color: #334155;
+        }
+
+        .footer {
+            margin-top: 70px;
+            padding-top: 26px;
+            border-top: 1px solid var(--border);
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1000px) {
+            .sidebar {
+                display: none;
+            }
+
+            .content {
+                padding: 30px 22px 80px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            h2 {
+                font-size: 23px;
+            }
+
+            .farrow {
+                flex-basis: 100%;
+                height: 24px;
+                transform: rotate(90deg);
+            }
+        }
+
+        /* ============ PRINT ============ */
+        @media print {
+            .sidebar,
+            .copy-btn,
+            .run-btn,
+            .term-cursor,
+            .chk {
+                display: none !important;
+            }
+
+            .win.term {
+                border: 1px solid #333;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .win.term .win-head,
+            .win.term pre.code {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .win.term .win-head {
+                background: #171717 !important;
+                color: #f2f2f2 !important;
+            }
+
+            .win.term pre.code {
+                font-size: 9pt;
+                background: #0c0c0c !important;
+                color: #cccccc !important;
+            }
+
+            body {
+                background: #fff;
+                font-size: 11pt;
+            }
+
+            .content {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .win {
+                box-shadow: none;
+                border: 1px solid #999;
+            }
+
+            pre.code {
+                white-space: pre-wrap;
+                word-break: break-word;
+                font-size: 8.5pt;
+            }
+
+            .task,
+            .card,
+            .box,
+            table {
+                break-inside: avoid;
+            }
+
+            h2 {
+                break-after: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="layout">
+        <!-- ================= SIDEBAR ================= -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand">AI Workshop</div>
+            <div class="sidebar-sub">From a chatbot to RAG</div>
+
+            <div class="nav-group-title">Part 1 · Understand</div>
+            <a href="#journey">AI to Super AI</a>
+            <a href="#pillars">The 3 Pillars of AI</a>
+            <a href="#chatbot-concept">What is a Chatbot?</a>
+            <a href="#problem">Where Chatbots Break</a>
+            <a href="#rag-concept">RAG: The Fix</a>
+            <a href="#architecture">Architecture</a>
+
+            <div class="nav-group-title">Part 2 · Build</div>
+            <a href="#setup">Setup</a>
+            <a href="#step1">1 · A Working Chatbot</a>
+            <a href="#step2">2 · Chunk the PDF</a>
+            <a href="#step3">3 · Embed &amp; Store</a>
+            <a href="#step4">4 · Search</a>
+            <a href="#step5">5 · Full RAG</a>
+            <a href="#step6">6 · Web API</a>
+
+            <div class="nav-group-title">Reference</div>
+            <a href="#knobs">Tuning Knobs</a>
+            <a href="#limits">Limits of RAG</a>
+        </nav>
+
+        <!-- ================= CONTENT ================= -->
+        <main class="content">
+
+            <h1 id="journey">AI Workshop</h1>
+            <p class="lead">Start with a chatbot that works. Watch it fail on your own
+                document. Then fix it — and discover you have built RAG.</p>
+
+            <div class="meta-grid">
+                <div class="meta-cell">
+                    <div class="meta-label">Format</div>
+                    <div class="meta-value">Talk + hands-on</div>
+                </div>
+                <div class="meta-cell">
+                    <div class="meta-label">You write</div>
+                    <div class="meta-value">6 Python files</div>
+                </div>
+                <div class="meta-cell">
+                    <div class="meta-label">Document</div>
+                    <div class="meta-value">7_things.pdf</div>
+                </div>
+                <div class="meta-cell">
+                    <div class="meta-label">Cost</div>
+                    <div class="meta-value">Free tier</div>
+                </div>
+            </div>
+
+            <div class="box note">
+                <div class="box-title"><i class="fa-solid fa-map"></i> How to use this document</div>
+                <p><strong>Part 1</strong> is the concepts — your instructor walks through it.
+                    Read it, do not type anything. <strong>Part 2</strong> is the build. Every
+                    code block has a copy button, and the grey bar above it is the filename.
+                    Click <strong>RUN</strong> to preview the expected output as if the script
+                    were typing in a terminal — it is a demo, not a real Python run.</p>
+            </div>
+
+            <!-- ==================== PART 1 ==================== -->
+            <h2 style="border:none;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin-bottom:0">
+                Part 1 — Understand</h2>
+
+            <h2 style="margin-top:8px">The Journey: AI to Super AI</h2>
+
+            <div class="flow">
+                <div class="fnode p-green"><i class="fa-solid fa-microchip"></i>
+                    <div class="fname">Narrow AI (ANI)</div>
+                    <div class="flib">one job, superhuman at it</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-orange"><i class="fa-solid fa-brain"></i>
+                    <div class="fname">General AI (AGI)</div>
+                    <div class="flib">any task a human can do</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-purple"><i class="fa-solid fa-infinity"></i>
+                    <div class="fname">Super AI (ASI)</div>
+                    <div class="flib">beyond human, in everything</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:130px">Stage</th>
+                        <th style="width:110px">Status</th>
+                        <th>What it means</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Narrow</strong></td>
+                        <td><span style="color:var(--green);font-weight:650">Here now</span></td>
+                        <td>Every AI that exists today. A spam filter, a chess engine, a
+                            self-driving stack, and the language model you are about to call.
+                            Brilliant inside its lane, useless outside it.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>General</strong></td>
+                        <td><span style="color:var(--amber);font-weight:650">Not yet</span></td>
+                        <td>One system that learns any task a person can — law, plumbing,
+                            physics — and transfers skill between them. Actively researched,
+                            not achieved.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Super</strong></td>
+                        <td><span style="color:var(--text-muted);font-weight:650">Theory</span></td>
+                        <td>Outperforms the best humans at everything, including AI research
+                            itself. A serious debate, but a debate.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="box warn">
+                <div class="box-title"><i class="fa-solid fa-triangle-exclamation"></i> The illusion to name out loud
+                </div>
+                <p>Today's language models are <strong>narrow AI that feels general</strong>.
+                    They talk about anything, so they seem to understand everything. They do
+                    not. In ten minutes you will watch one confidently invent an answer about a
+                    PDF it has never seen — and that single moment is what this whole workshop
+                    is built around.</p>
+            </div>
+
+            <h2 id="pillars">The 3 Pillars of AI</h2>
+
+            <p>Russell &amp; Norvig open <em>Artificial Intelligence: A Modern Approach</em> by
+                tracing AI back to older disciplines. Three of them do most of the work in the
+                system you are about to build:</p>
+
+            <div class="flow">
+                <div class="fnode p-purple"><i class="fa-solid fa-user-group"></i>
+                    <div class="fname">Psychology</div>
+                    <div class="flib">what does intelligent<br>behaviour look like?</div>
+                </div>
+                <div class="fnode p-blue" style="margin:0 12px"><i class="fa-solid fa-square-root-variable"></i>
+                    <div class="fname">Mathematics</div>
+                    <div class="flib">how do we compute<br>and compare it?</div>
+                </div>
+                <div class="fnode p-green"><i class="fa-solid fa-language"></i>
+                    <div class="fname">Linguistics</div>
+                    <div class="flib">how does language<br>carry meaning?</div>
+                </div>
+            </div>
+
+            <p>They are not history. Each one becomes a specific line of code today:</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:130px">Pillar</th>
+                        <th style="width:230px">The question it asks</th>
+                        <th>Where you will meet it</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong style="color:var(--purple)">Psychology</strong></td>
+                        <td>How do minds perceive, remember and decide — and what counts as
+                            behaving intelligently?</td>
+                        <td><strong>Step 1 and Step 5.</strong> Step 1 shows a chatbot that
+                            answers even when it should not. Step 5 adds a rule ("answer only
+                            from this") and the more intelligent behaviour of admitting
+                            "I don't know".</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:var(--primary)">Mathematics</strong></td>
+                        <td>How do we represent meaning as numbers, and measure how close two
+                            things are?</td>
+                        <td><strong>Step 3 and Step 4.</strong> Every chunk becomes 384 numbers,
+                            and "which paragraph is relevant?" turns into "which point is
+                            nearest?" — geometry and probability doing the work.</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:var(--green)">Linguistics</strong></td>
+                        <td>How does a sequence of words carry meaning, and how is that meaning
+                            structured?</td>
+                        <td><strong>Step 2 and Step 5.</strong> Splitting text at paragraph and
+                            sentence boundaries is a linguistic decision. So is the fact that
+                            "don't feel inspired" and "when motivation is low" land near each
+                            other without sharing a word.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="box tip">
+                <div class="box-title"><i class="fa-solid fa-key"></i> Keep this in mind</div>
+                <p>RAG is not one clever trick. It is these three pillars stacked:
+                    <strong>linguistics</strong> to cut the text, <strong>maths</strong> to find
+                    the right piece, <strong>psychology</strong> to make the model behave once it
+                    has it.</p>
+            </div>
+
+            <h2 id="chatbot-concept">What is a Chatbot?</h2>
+
+            <p>Strip away the interface and a modern chatbot is one function call. You send
+                text, a large language model predicts the most likely continuation, and you get
+                text back.</p>
+
+            <div class="flow">
+                <div class="fnode p-slate"><i class="fa-solid fa-keyboard"></i>
+                    <div class="fname">Your question</div>
+                    <div class="flib">plain text</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-orange"><i class="fa-solid fa-bolt"></i>
+                    <div class="fname">LLM</div>
+                    <div class="flib">predicts the next<br>word, over and over</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-slate"><i class="fa-solid fa-comment"></i>
+                    <div class="fname">Answer</div>
+                    <div class="flib">plain text</div>
+                </div>
+            </div>
+
+            <p>That is genuinely all Step 1 does — and it is worth pausing on how strange it is
+                that next-word prediction, done well enough, produces something that argues,
+                explains and writes code.</p>
+
+            <h2 id="problem">Where Chatbots Break</h2>
+
+            <p>A model only knows what was in its training data, up to a fixed cut-off date.
+                So it has <strong>never seen your files</strong>, knows <strong>nothing
+                recent</strong>, and — the dangerous part — when it does not know, it often
+                <strong>answers anyway</strong>.</p>
+
+            <p>Three obvious fixes all lose:</p>
+            <ul>
+                <li><strong>Retrain it on your documents</strong> — needs GPUs and expertise,
+                    must be redone on every edit, and teaches <em>style</em> far more reliably
+                    than <em>facts</em>.</li>
+                <li><strong>Paste the whole document in</strong> — fine for two pages; a 400-page
+                    manual will not fit, and you pay for every token on every question.</li>
+                <li><strong>Keyword search (Ctrl+F)</strong> — someone asking "what if I don't
+                    feel inspired?" will never match a sentence that says "keep going when
+                    motivation is low".</li>
+            </ul>
+
+            <h2 id="rag-concept">RAG: The Fix</h2>
+
+            <div class="card"
+                style="border-left:4px solid var(--primary); font-size:17px; background:var(--primary-soft)">
+                Don't teach the model your document. <strong>Find the two or three paragraphs
+                    that answer this one question, paste only those into the prompt, and tell the
+                    model to answer from them alone.</strong>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:160px">Letter</th>
+                        <th>What happens</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong style="color:var(--green)">R</strong>etrieval</td>
+                        <td>Your question becomes numbers; the database returns the nearest chunks.</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:var(--purple)">A</strong>ugmented</td>
+                        <td>Those chunks are pasted into a prompt with the question and one rule:
+                            <em>use only this context</em>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong style="color:var(--orange)">G</strong>eneration</td>
+                        <td>The model writes the answer. It supplies the language; your document
+                            supplies the facts.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="box note">
+                <div class="box-title"><i class="fa-solid fa-lightbulb"></i> The analogy</div>
+                <p>A brilliant student who has never read your document will guess. Hand them
+                    the two relevant paragraphs and say "answer only from these" — now they are
+                    exactly right. Nothing about the student changed.</p>
+            </div>
+
+            <h2 id="architecture">Architecture</h2>
+            <p>Two pipelines. Keeping them separate in your head is most of the battle.</p>
+
+            <h3>A · Indexing — once per document</h3>
+            <div class="flow">
+                <div class="fnode p-slate"><i class="fa-solid fa-file-pdf"></i>
+                    <div class="fname">PDF</div>
+                    <div class="flib">7_things.pdf</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-purple"><i class="fa-solid fa-scissors"></i>
+                    <div class="fname">Split</div>
+                    <div class="flib">700-char chunks</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-blue"><i class="fa-solid fa-wave-square"></i>
+                    <div class="fname">Embed</div>
+                    <div class="flib">384 numbers each<br>(local, free)</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-green"><i class="fa-solid fa-database"></i>
+                    <div class="fname">ChromaDB</div>
+                    <div class="flib">saved to disk</div>
+                </div>
+            </div>
+            <div class="flow-caption">Steps 2 and 3.</div>
+
+            <h3>B · Querying — every question</h3>
+            <div class="flow">
+                <div class="fnode p-slate"><i class="fa-solid fa-user"></i>
+                    <div class="fname">Question</div>
+                    <div class="flib">"don't feel inspired?"</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-blue"><i class="fa-solid fa-wave-square"></i>
+                    <div class="fname">Embed</div>
+                    <div class="flib">same model!</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-green"><i class="fa-solid fa-magnifying-glass"></i>
+                    <div class="fname">Search</div>
+                    <div class="flib">top 3 nearest</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-purple"><i class="fa-solid fa-layer-group"></i>
+                    <div class="fname">Build prompt</div>
+                    <div class="flib">chunks + question<br>+ rules</div>
+                </div>
+                <div class="farrow"><i class="fa-solid fa-arrow-right"></i></div>
+                <div class="fnode p-orange"><i class="fa-solid fa-bolt"></i>
+                    <div class="fname">LLM</div>
+                    <div class="flib">grounded answer</div>
+                </div>
+            </div>
+            <div class="flow-caption">Steps 4 and 5. Step 6 wraps the whole row in a web API.</div>
+
+            <div class="box note">
+                <div class="box-title"><i class="fa-solid fa-lightbulb"></i> The detail that makes it work</div>
+                <p>The <strong>same</strong> embedding model appears in both pipelines. Chunks
+                    and questions must land in the same vector space, or the distance between
+                    them means nothing. Each side produces one <strong>384-dimensional
+                    vector</strong> — an ordered list of exactly 384 numbers, which is this
+                    model's fixed output size, not a count of chunks.</p>
+            </div>
+
+            <!-- ==================== PART 2 ==================== -->
+            <h2 style="border:none;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin-bottom:0;margin-top:60px">
+                Part 2 — Build</h2>
+
+            <h2 id="setup" style="margin-top:8px">Setup</h2>
+
+            <p>You need <strong>Python 3.10+</strong> and the file <code>7_things.pdf</code>.</p>
+            <div class="box tip">
+                <div class="box-title"><i class="fa-solid fa-download"></i> Download the PDF</div>
+                <p>Save this file, then copy it into <code>rag_lab/sample_docs/7_things.pdf</code>.</p>
+                <p style="margin-top:8px"><a href="https://github.com/drwasimahmadkhan/RAGlab/raw/main/7_things.pdf"
+                        download="7_things.pdf"><strong>Download 7_things.pdf</strong></a>
+                    &nbsp;·&nbsp;
+                    <a href="https://drwasimahmadkhan.github.io/RAGlab/7_things.pdf">same file on GitHub Pages</a></p>
+                <p style="margin-top:8px">Python code for this lab:
+                    <a href="https://github.com/drwasimahmadkhan/RAGlabCode">github.com/drwasimahmadkhan/RAGlabCode</a></p>
+            </div>
+
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">1. folder + virtual environment (Windows)</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">mkdir rag_lab
+cd rag_lab
+mkdir sample_docs
+python -m venv venv
+venv\Scripts\activate</pre>
+            </div>
+
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">1. folder + virtual environment (macOS / Linux)</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">mkdir rag_lab
+cd rag_lab
+mkdir sample_docs
+python3 -m venv venv
+source venv/bin/activate</pre>
+            </div>
+
+            <p>Your prompt should now start with <code>(venv)</code>. Re-activate it in every
+                new terminal — most "module not found" errors are really "I forgot to activate".</p>
+            <p>If PowerShell blocks the activate script, run this first, then activate again:</p>
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">PowerShell only — if activate is blocked</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+venv\Scripts\activate</pre>
+            </div>
+
+            <p><strong>Windows — easiest:</strong> double-click
+                <code>install_requirements.bat</code> in the same folder as this HTML.
+                It creates <code>rag_lab\venv</code> if needed and starts the install.
+                Leave the window open until it says <em>Install finished</em>.</p>
+
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">2. install — Windows (or paste this if you skip the .bat)</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">pip install langchain-community langchain-text-splitters pypdf langchain-huggingface sentence-transformers langchain-chroma chromadb langchain-groq fastapi uvicorn python-multipart python-dotenv</pre>
+            </div>
+
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">2. install — macOS / Linux</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">pip install langchain-community langchain-text-splitters pypdf \
+    langchain-huggingface sentence-transformers \
+    langchain-chroma chromadb langchain-groq \
+    fastapi uvicorn python-multipart python-dotenv</pre>
+            </div>
+
+            <p>This download is about <strong>2&nbsp;GB</strong>, mostly PyTorch. That is
+                expected. The embedding model runs on your machine, which is why that half of
+                RAG is free and works offline.</p>
+
+            <p>Get a free key at <a href="https://console.groq.com/keys"
+                    target="_blank">console.groq.com/keys</a> (click <strong>Create API
+                    Key</strong>, copy it — it is shown once). Save a file named exactly
+                <code>.env</code>, with no <code>.txt</code> on the end:</p>
+
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">3. .env</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">GROQ_API_KEY=gsk_paste_your_real_key_here
+GROQ_MODEL=openai/gpt-oss-20b</pre>
+            </div>
+
+            <p><strong>4.</strong> Copy <code>7_things.pdf</code> — the file that sits next to
+                this HTML — into <code>rag_lab/sample_docs/</code>. The path must be exactly
+                <code>sample_docs/7_things.pdf</code>. Final layout:</p>
+
+            <div class="win">
+                <div class="win-head">
+                    <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                    <span class="win-name">folder layout</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <pre class="code plain">rag_lab/
+├── venv/
+├── sample_docs/
+│   └── 7_things.pdf        <- the document we will question
+├── .env                    <- your key, never share this
+├── step1_chatbot.py        <- you create these, one per step
+├── step2_chunk.py
+├── step3_embed_store.py
+├── step4_search.py
+├── step5_rag.py
+└── step6_api.py</pre>
+            </div>
+
+            <div class="box danger">
+                <div class="box-title"><i class="fa-solid fa-folder-open"></i> Three rules that prevent 90% of errors
+                </div>
+                <p><strong>1. Six separate files.</strong> Do not paste Step 3 on top of Step 2.
+                    Step 3 writes a database that Steps 4, 5 and 6 read.</p>
+                <p style="margin-top:6px"><strong>2. Always run from inside
+                        <code>rag_lab</code>.</strong> The scripts use relative paths, so running
+                    from anywhere else gives you
+                    <code>File path sample_docs\7_things.pdf is not a valid file</code>. For the
+                    same reason, use the terminal — not the ▶ Run button in VS Code, which often
+                    runs from a different folder.</p>
+                <p style="margin-top:6px"><strong>3. Starting over from an older lab?</strong>
+                    Delete the <code>chroma_db</code> folder first. This version uses the
+                    collection name <code>workshop</code>. An old database will look empty.</p>
+            </div>
+
+            <div class="box warn">
+                <div class="box-title"><i class="fa-solid fa-circle-exclamation"></i> Warnings you will see — all
+                    harmless</div>
+                <ul style="margin-bottom:0">
+                    <li><code>DeprecationWarning: langchain-community is being sunset</code></li>
+                    <li><code>You are sending unauthenticated requests to the HF Hub</code> — only
+                        affects download speed</li>
+                    <li>A <code>Loading weights</code> progress bar the first time each session</li>
+                </ul>
+            </div>
+
+            <!-- ==================== STEP 1 ==================== -->
+            <div class="task" id="step1">
+                <div class="task-head">
+                    <div class="task-num">1</div>
+                    <div class="task-title">A working chatbot</div>
+                </div>
+                <div class="task-body">
+                    <div class="goal"><b>Goal:</b> Talk to a large language model in 20 lines —
+                        then watch it fail.</div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">step1_chatbot.py</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code py">"""
+STEP 1 - A working chatbot in 20 lines.
+
+Run:  python step1_chatbot.py
+"""
+
+import os
+from dotenv import load_dotenv
+from langchain_groq import ChatGroq
+
+load_dotenv()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+
+
+def main():
+    if not GROQ_API_KEY:
+        print("GROQ_API_KEY not found. Check your .env file.")
+        return
+
+    # temperature=0 means "give me the most likely answer", not a creative one.
+    llm = ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL, temperature=0)
+
+    print(f"Chatbot ready (model: {GROQ_MODEL}). Type 'quit' to exit.\n")
+
+    while True:
+        question = input("You > ").strip()
+        if question.lower() in ("quit", "exit", "q"):
+            break
+        if not question:
+            continue
+
+        # One line. This is the entire chatbot.
+        response = llm.invoke(question)
+
+        print(f"\nBot > {response.content.strip()}\n")
+
+
+if __name__ == "__main__":
+    main()</pre>
+                    </div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">run it</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code plain">python step1_chatbot.py</pre>
+                    </div>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">python step1_chatbot.py</span>
+                        </div>
+                        <pre class="code plain">Chatbot ready (model: openai/gpt-oss-20b). Type 'quit' to exit.
+
+You > explain recursion in two lines
+
+Bot > Recursion is when a function solves a problem by calling itself on a smaller case. A base case stops the chain so it does not run forever.
+
+You > According to the document "7 Things Mentally Strong People Do", what do mentally strong people do when motivation is low?
+
+Bot > I don't have access to that document, so I cannot quote it.</pre>
+                    </div>
+
+                    <p>Ask it anything — <code>explain recursion in two lines</code>. It works.
+                        You have a chatbot. Or click <strong>RUN</strong> on the code to preview
+                        this session.</p>
+
+                    <div class="box danger">
+                        <div class="box-title"><i class="fa-solid fa-ghost"></i> Now break it</div>
+                        <p>Ask it something only <strong>your PDF</strong> knows:</p>
+                        <p style="margin-top:6px"><code>According to the document "7 Things Mentally
+                                Strong People Do", what do mentally strong people do when
+                                motivation is low?</code></p>
+                        <p style="margin-top:8px">One of two things happens. It <strong>refuses</strong>
+                            ("I don't have access to that document") — honest, but useless. Or it
+                            <strong>invents</strong> a confident, fluent, completely wrong answer.</p>
+                        <p style="margin-top:8px">That second case is called <strong>hallucination</strong>.
+                            The model is not lying and has no way to signal doubt — it is a
+                            next-word predictor, so it produces the most plausible-sounding
+                            answer. The danger is that it is wrong <em>in exactly the same
+                                confident tone it uses when it is right</em>.</p>
+                    </div>
+
+                    <p><strong>Everything from here on exists to fix that one problem.</strong></p>
+                    <label class="chk"><input type="checkbox" data-task="s1"> Step 1 complete</label>
+                </div>
+            </div>
+
+            <!-- ==================== STEP 2 ==================== -->
+            <div class="task" id="step2">
+                <div class="task-head">
+                    <div class="task-num">2</div>
+                    <div class="task-title">Chunk the PDF</div>
+                </div>
+                <div class="task-body">
+                    <div class="goal"><b>Goal:</b> Cut the document into small, focused pieces.</div>
+
+                    <p>We never embed a whole document as one vector — that would average
+                        everything and be about nothing. Small chunks stay specific, and specific
+                        is what makes retrieval accurate.</p>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">step2_chunk.py</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code py">"""
+STEP 2 - Load the PDF and cut it into chunks.
+
+Run:  python step2_chunk.py
+"""
+
+from pathlib import Path
+from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+FILE_PATH = Path("sample_docs/7_things.pdf")
+CHUNK_SIZE = 700
+CHUNK_OVERLAP = 100
+
+
+def load_document(path: Path):
+    """Read a file from disk and return it as a list of LangChain Documents."""
+    if path.suffix.lower() == ".pdf":
+        return PyPDFLoader(str(path)).load()
+    return TextLoader(str(path), encoding="utf-8").load()
+
+
+def main():
+    # --- LOAD: for a PDF, this returns ONE Document per page ---
+    docs = load_document(FILE_PATH)
+    print(f"Loaded '{FILE_PATH.name}'")
+    print(f"  Pages      : {len(docs)}")
+    print(f"  Characters : {sum(len(d.page_content) for d in docs)}")
+
+    # --- SPLIT ---
+    # separators are tried IN ORDER: paragraph break, line break, space,
+    # then raw characters. That is why chunks respect the document's shape.
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE,
+        chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n\n", "\n", " ", ""],
+    )
+    chunks = splitter.split_documents(docs)
+    print(f"\nSplit into {len(chunks)} chunks "
+          f"(size={CHUNK_SIZE}, overlap={CHUNK_OVERLAP})\n")
+
+    # --- LOOK AT THEM ---
+    for i, chunk in enumerate(chunks):
+        preview = " ".join(chunk.page_content.split())[:80]
+        page = chunk.metadata["page"] + 1        # PyPDF counts pages from 0
+        print(f"CHUNK {i} | page {page} | {len(chunk.page_content)} chars")
+        print(f"  {preview}...")
+
+
+if __name__ == "__main__":
+    main()</pre>
+                    </div>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">python step2_chunk.py</span>
+                        </div>
+                        <pre class="code plain">Loaded '7_things.pdf'
+  Pages      : 2
+  Characters : 4096
+
+Split into 8 chunks (size=700, overlap=100)
+
+CHUNK 0 | page 1 | 653 chars
+  7 Things Mentally Strong People Do Page 1 7 Things Mentally Strong People Do Men...
+CHUNK 1 | page 1 | 689 chars
+  problem or pretending that everything is fine when it is not. Acceptance does no...
+CHUNK 2 | page 1 | 610 chars
+  when circumstances are stressful. The third thing they do is learn from mistakes...
+CHUNK 3 | page 1 | 342 chars
+  energy, and attention are limited. Because of this, they say no to requests that...
+CHUNK 4 | page 2 | 656 chars
+  7 Things Mentally Strong People Do Page 2 7 Things Mentally Strong People Do The...
+CHUNK 5 | page 2 | 649 chars
+  inspired before taking action, but mentally strong people know that motivation c...
+CHUNK 6 | page 2 | 667 chars
+  from knowing that they can learn, adapt, and become better with effort. In simpl...
+CHUNK 7 | page 2 | 298 chars
+  Each paragraph explains one behavior of mentally strong people, while the final ...</pre>
+                    </div>
+
+                    <ul>
+                        <li>A PDF loads as <strong>one Document per page</strong>.</li>
+                        <li>PyPDF numbers pages from <strong>0</strong> — hence the <code>+ 1</code>.
+                            Forget it and every citation is off by one page.</li>
+                        <li>Chunk 3 is short because page 1 ended there; the splitter never merges
+                            across pages. Chunk 7 is short for the same reason on page 2.</li>
+                    </ul>
+
+                    <div class="box note">
+                        <div class="box-title"><i class="fa-solid fa-circle-info"></i> If you swap in your own PDF</div>
+                        <p>Your page count, character count and chunk numbers <strong>will
+                                differ</strong> from the output above — that is expected, not a bug.
+                            Only a text-based PDF works; a scanned one is a picture of text and
+                            produces zero chunks.</p>
+                    </div>
+
+                    <label class="chk"><input type="checkbox" data-task="s2"> Step 2 complete</label>
+                </div>
+            </div>
+
+            <!-- ==================== STEP 3 ==================== -->
+            <div class="task" id="step3">
+                <div class="task-head">
+                    <div class="task-num">3</div>
+                    <div class="task-title">Embed &amp; store</div>
+                </div>
+                <div class="task-body">
+                    <div class="goal"><b>Goal:</b> Turn every chunk into 384 numbers and save them.</div>
+
+                    <p>An <strong>embedding</strong> is a list of numbers representing meaning.
+                        This model always returns 384 of them, whether the input is one word or a
+                        paragraph. Texts that mean similar things get vectors pointing in similar
+                        directions — <em>that single fact is what the entire search runs on</em>.</p>
+
+                    <div class="box note">
+                        <div class="box-title"><i class="fa-solid fa-ruler-combined"></i> What "384-dimensional vector" means</div>
+                        <p>A vector here is just an ordered list of numbers.
+                            <strong>384-dimensional</strong> means that list always has exactly
+                            384 slots — the output size of this model
+                            (<code>all-MiniLM-L6-v2</code>), not a count of chunks. One chunk
+                            becomes one vector of 384 numbers; one question becomes one vector of
+                            384 numbers too. Short text or long text: still 384 numbers. Similar
+                            meaning puts two vectors in a similar direction (small distance);
+                            unrelated meaning puts them far apart. You do not read those numbers
+                            by hand — the database compares them, and the original chunk is stored
+                            alongside so it can be pasted into the prompt later.</p>
+                    </div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">step3_embed_store.py</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code py">"""
+STEP 3 - Turn the chunks into vectors and store them in ChromaDB.
+
+Run:  python step3_embed_store.py
+"""
+
+from pathlib import Path
+from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+
+FILE_PATH = Path("sample_docs/7_things.pdf")
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+CHROMA_DIR = "./chroma_db"
+COLLECTION = "workshop"
+CHUNK_SIZE = 700
+CHUNK_OVERLAP = 100
+
+
+def load_and_chunk(path: Path):
+    """Step 2, packed into one function."""
+    if path.suffix.lower() == ".pdf":
+        docs = PyPDFLoader(str(path)).load()
+    else:
+        docs = TextLoader(str(path), encoding="utf-8").load()
+
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n\n", "\n", " ", ""],
+    )
+    return splitter.split_documents(docs)
+
+
+def main():
+    # --- 1. THE EMBEDDING MODEL (runs locally, no API key, free) ---
+    print(f"Loading embedding model: {EMBEDDING_MODEL}")
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+
+    # See what an embedding actually is
+    vector = embeddings.embed_query("staying disciplined")
+    print(f"  One sentence -> {len(vector)} numbers")
+    print(f"  First 8: {[round(x, 4) for x in vector[:8]]}")
+
+    # --- 2. CHUNK ---
+    chunks = load_and_chunk(FILE_PATH)
+    print(f"\nDocument split into {len(chunks)} chunks")
+
+    # --- 3. CLEAN METADATA ---
+    # A PDF arrives with a dozen fields (producer, trapped, ...). We keep only
+    # what we need. This also avoids a crash: Chroma rejects None values, and
+    # many real PDFs have empty fields.
+    for i, chunk in enumerate(chunks):
+        chunk.metadata = {
+            "chunk_id": f"{FILE_PATH.stem}-chunk-{i}",
+            "source": FILE_PATH.name,
+            "page": chunk.metadata.get("page", 0) + 1,
+        }
+
+    # --- 4. STORE ---
+    vectorstore = Chroma(
+        collection_name=COLLECTION,
+        persist_directory=CHROMA_DIR,      # delete this line -&gt; memory only
+        embedding_function=embeddings,
+    )
+    vectorstore.add_texts(
+        texts=[c.page_content for c in chunks],
+        metadatas=[c.metadata for c in chunks],
+        ids=[c.metadata["chunk_id"] for c in chunks],   # stable ids = upsert
+    )
+
+    print(f"Stored. Total items in collection: {vectorstore._collection.count()}")
+    print(f"Saved to disk: {CHROMA_DIR}/")
+
+
+if __name__ == "__main__":
+    main()</pre>
+                    </div>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">python step3_embed_store.py</span>
+                        </div>
+                        <pre class="code plain">Loading embedding model: sentence-transformers/all-MiniLM-L6-v2
+  One sentence -> 384 numbers
+  First 8: [0.0604, 0.0545, -0.0389, 0.0589, -0.0095, 0.0854, 0.0684, -0.0475]
+
+Document split into 8 chunks
+Stored. Total items in collection: 8
+Saved to disk: ./chroma_db/</pre>
+                    </div>
+
+                    <p>The first run downloads ~90 MB. Everything here runs <strong>on your
+                            CPU</strong> — no API key, no cost. Open the new
+                        <code>chroma_db</code> folder and you will find a
+                        <code>chroma.sqlite3</code> file.</p>
+
+                    <div class="box note">
+                        <div class="box-title"><i class="fa-solid fa-fingerprint"></i> Run it twice</div>
+                        <p>The count stays at 8. Because we pass stable <code>ids</code>, a second
+                            run <em>overwrites</em> instead of duplicating — that is an
+                            <strong>upsert</strong>. Remove the <code>ids</code> argument and you
+                            would get 16.</p>
+                    </div>
+
+                    <label class="chk"><input type="checkbox" data-task="s3"> Step 3 complete</label>
+                </div>
+            </div>
+
+            <!-- ==================== STEP 4 ==================== -->
+            <div class="task" id="step4">
+                <div class="task-head">
+                    <div class="task-num">4</div>
+                    <div class="task-title">Search by meaning</div>
+                </div>
+                <div class="task-body">
+                    <div class="goal"><b>Goal:</b> Find the right paragraph using a question that
+                        shares almost no words with it. No LLM — pure database.</div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">step4_search.py</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code py">"""
+STEP 4 - Semantic search. No LLM here - just the vector database.
+
+Run:  python step4_search.py
+"""
+
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+CHROMA_DIR = "./chroma_db"
+COLLECTION = "workshop"
+TOP_K = 3
+
+
+def main():
+    # The SAME embedding model used in Step 3. A different model would put the
+    # question in a different vector space, and distances would be meaningless.
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+
+    vectorstore = Chroma(
+        collection_name=COLLECTION,
+        persist_directory=CHROMA_DIR,
+        embedding_function=embeddings,
+    )
+
+    count = vectorstore._collection.count()
+    print(f"Collection holds {count} chunks.")
+    if count == 0:
+        print("EMPTY - run step3_embed_store.py first.")
+        return
+
+    print("Type a question. Type 'quit' to exit.\n")
+
+    while True:
+        query = input("Search &gt; ").strip()
+        if query.lower() in ("quit", "exit", "q"):
+            break
+        if not query:
+            continue
+
+        # score is a DISTANCE: smaller = closer = better match
+        results = vectorstore.similarity_search_with_score(query, k=TOP_K)
+
+        print()
+        for rank, (doc, distance) in enumerate(results, start=1):
+            text = " ".join(doc.page_content.split())
+            print(f"  #{rank}  distance={distance:.4f}  "
+                  f"{doc.metadata['chunk_id']}  (page {doc.metadata['page']})")
+            print(f"      {text[:95]}...")
+        print()
+
+
+if __name__ == "__main__":
+    main()</pre>
+                    </div>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">python step4_search.py</span>
+                        </div>
+                        <pre class="code plain">Search &gt; what if I don't feel inspired to start?
+
+  #1  distance=1.2765  7_things-chunk-5  (page 2)
+      inspired before taking action, but mentally strong people know that motivation can change...
+  #2  distance=1.5509  7_things-chunk-4  (page 2)
+      7 Things Mentally Strong People Do Page 2 7 Things Mentally Strong People Do The fifth thi...
+
+Search &gt; how should I treat a mistake?
+
+  #1  distance=1.3002  7_things-chunk-2  (page 1)
+      when circumstances are stressful. The third thing they do is learn from mistakes instead o...
+
+Search &gt; who won the 2018 football world cup?
+
+  #1  distance=1.8874  7_things-chunk-1  (page 1)
+  #2  distance=2.0026  7_things-chunk-6  (page 2)
+  #3  distance=2.0143  7_things-chunk-5  (page 2)</pre>
+                    </div>
+
+                    <div class="box tip">
+                        <div class="box-title"><i class="fa-solid fa-star"></i> The moment worth pausing on</div>
+                        <p>You asked about <strong>"don't feel inspired"</strong>. The document says
+                            <strong>"keep going when motivation is low"</strong> and
+                            <strong>"discipline, routine, and small steps"</strong>.
+                            <code>Ctrl+F</code> for "inspired to start" finds nothing useful.
+                            The vector search still put the right chunk at #1.</p>
+                        <p style="margin-top:6px">Same with the second query: you said
+                            <em>"treat a mistake"</em>, the document says
+                            <em>"learn from mistakes instead of hiding from them"</em>.</p>
+                    </div>
+
+                    <div class="box warn">
+                        <div class="box-title"><i class="fa-solid fa-triangle-exclamation"></i> Search always returns
+                            k results</div>
+                        <p>The World Cup question still returns 3 chunks — just with big distances
+                            (1.88+, versus ~1.28 for a real hit). The database cannot say "nothing
+                            here"; it returns the least-bad matches it has.</p>
+                        <p style="margin-top:6px">There is no universal "good" distance — the
+                            numbers depend on the model and your document. Use them to
+                            <strong>rank</strong>, and judge by the <strong>gap</strong> between #1
+                            and #2. This is also exactly why Step 5's prompt must let the model say
+                            it could not find the answer.</p>
+                    </div>
+
+                    <div class="box teach">
+                        <div class="box-title"><i class="fa-solid fa-list-ol"></i> Five questions to try
+                            — all from this PDF</div>
+                        <p>Use these in Step 4 (search), Step 5 (full RAG), and Step 6 (the API).
+                            Distances will be close to the sample above; wording of the LLM
+                            answer will vary.</p>
+                        <ol style="margin-bottom:0">
+                            <li><code>What do mentally strong people do when motivation is low?</code></li>
+                            <li><code>What if I don't feel inspired to start?</code></li>
+                            <li><code>How should I treat a mistake?</code></li>
+                            <li><code>What does gratitude mean in this document?</code></li>
+                            <li><code>Why do they set boundaries?</code></li>
+                        </ol>
+                    </div>
+
+                    <label class="chk"><input type="checkbox" data-task="s4"> Step 4 complete</label>
+                </div>
+            </div>
+
+            <!-- ==================== STEP 5 ==================== -->
+            <div class="task" id="step5">
+                <div class="task-head">
+                    <div class="task-num">5</div>
+                    <div class="task-title">Full RAG</div>
+                </div>
+                <div class="task-body">
+                    <div class="goal"><b>Goal:</b> Step 1 + Step 4 together. Same model, same
+                        question — now with the right paragraph attached.</div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">step5_rag.py</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code py">"""
+STEP 5 - The whole thing: Retrieve, Augment, Generate.
+
+Run:  python step5_rag.py
+"""
+
+import os
+from dotenv import load_dotenv
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
+
+load_dotenv()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+CHROMA_DIR = "./chroma_db"
+COLLECTION = "workshop"
+TOP_K = 3
+
+# Set True to print the exact prompt. Do this at least once.
+SHOW_PROMPT = False
+
+# Two rules keep the model honest:
+#   "ONLY the context"     -&gt; stops it answering from memory
+#   "say I could not find" -&gt; lets it admit when it does not know
+ANSWER_TEMPLATE = """Answer the question using ONLY the context below.
+If the context does not contain the answer, say
+"I could not find that in the document." Do not use outside knowledge.
+Cite the chunk id you used in square brackets.
+
+Context:
+{context}
+
+Question: {question}
+
+Answer:"""
+
+
+def main():
+    if not GROQ_API_KEY:
+        print("GROQ_API_KEY not found. Check your .env file.")
+        return
+
+    embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+    vectorstore = Chroma(
+        collection_name=COLLECTION,
+        persist_directory=CHROMA_DIR,
+        embedding_function=embeddings,
+    )
+    llm = ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL, temperature=0)
+
+    if vectorstore._collection.count() == 0:
+        print("Vector store is empty - run step3_embed_store.py first.")
+        return
+
+    print("Ask about the document. Type 'quit' to exit.\n")
+
+    while True:
+        question = input("You &gt; ").strip()
+        if question.lower() in ("quit", "exit", "q"):
+            break
+        if not question:
+            continue
+
+        # ---- R : RETRIEVE ----
+        results = vectorstore.similarity_search_with_score(question, k=TOP_K)
+        print("\n  Retrieved:")
+        for doc, distance in results:
+            print(f"    - {doc.metadata['chunk_id']} "
+                  f"(page {doc.metadata['page']}, distance {distance:.3f})")
+
+        # ---- A : AUGMENT ----
+        # Glue the chunks together and drop them into the template.
+        # That is the entire "augmentation" trick.
+        context = "\n\n---\n\n".join(
+            f"[{doc.metadata['chunk_id']}]\n{doc.page_content}"
+            for doc, _ in results
+        )
+        prompt = ANSWER_TEMPLATE.format(context=context, question=question)
+
+        if SHOW_PROMPT:
+            print("\n  ----- EXACT PROMPT SENT TO THE MODEL -----")
+            print(prompt)
+            print("  ----- END OF PROMPT -----")
+
+        # ---- G : GENERATE ----
+        response = llm.invoke(prompt)
+        print(f"\n  Answer: {response.content.strip()}\n")
+
+
+if __name__ == "__main__":
+    main()</pre>
+                    </div>
+
+                    <p>Ask the <strong>same question that failed in Step 1</strong>:</p>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">python step5_rag.py</span>
+                        </div>
+                        <pre class="code plain">You &gt; what do mentally strong people do when motivation is low?
+
+  Retrieved:
+    - 7_things-chunk-5 (page 2, distance 0.545)
+    - 7_things-chunk-4 (page 2, distance 0.556)
+    - 7_things-chunk-0 (page 1, distance 0.679)
+
+  Answer: They keep going. They depend on discipline, routine, and small
+  steps, even when progress is slow. [7_things-chunk-5]</pre>
+                    </div>
+
+                    <p style="font-size:14px;color:var(--text-muted)">Exact wording varies between
+                        runs; the facts do not.</p>
+
+                    <h4>Now set <code>SHOW_PROMPT = True</code></h4>
+                    <p>Run again and read what actually leaves your machine:</p>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">the real prompt (trimmed)</span>
+                        </div>
+                        <pre class="code plain">Answer the question using ONLY the context below.
+If the context does not contain the answer, say
+"I could not find that in the document." Do not use outside knowledge.
+Cite the chunk id you used in square brackets.
+
+Context:
+[7_things-chunk-5]
+inspired before taking action, but mentally strong people know that motivation can change
+from day to day. They depend on discipline, routine, and small steps. Even when progress is
+slow, consistency keeps their goals alive. This is why they can continue building something
+valuable while others stop too early.
+The seventh thing they do is stay open to growth and feedback. ...
+
+---
+
+[7_things-chunk-4]
+The fifth thing they do is practice gratitude without ignoring problems. ...
+The sixth thing they do is keep going when motivation is low. Many people wait until they feel
+inspired before taking action, but mentally strong people know that motivation can change
+...
+
+Question: what do mentally strong people do when motivation is low?
+
+Answer:</pre>
+                    </div>
+
+                    <div class="box tip">
+                        <div class="box-title"><i class="fa-solid fa-eye"></i> That is the whole of RAG</div>
+                        <p>No special mode, no training, no secret API. We found three passages,
+                            pasted them above the question as plain text, and added two English
+                            sentences telling the model how to behave. <strong>You could have
+                                invented this yourself.</strong></p>
+                    </div>
+
+                    <div class="box teach">
+                        <div class="box-title"><i class="fa-solid fa-flask"></i> Experiment — what actually grounds
+                            it?</div>
+                        <p><strong>1.</strong> Ask <code>who won the 2018 football world cup?</code>.
+                            It refuses — even though it certainly knows.</p>
+                        <p style="margin-top:6px"><strong>2.</strong> Now delete only the
+                            <em>"If the context does not contain the answer…"</em> sentence and ask
+                            again. It will <em>still</em> refuse. Surprising — but the
+                            <em>"use ONLY the context / do not use outside knowledge"</em> line is
+                            doing the grounding on its own.</p>
+                        <p style="margin-top:6px"><strong>3.</strong> Delete <em>that</em> line too,
+                            leaving just context + question. Now it answers from memory.</p>
+                        <p style="margin-top:6px">Lesson: the escape clause controls <em>how it
+                                refuses</em>; the "only the context" line controls <em>whether</em> it
+                            refuses. Two different jobs, and it is worth knowing which is which.</p>
+                    </div>
+
+                    <p>Then try the other four questions from the Step 4 list. A good answer
+                        cites a chunk id. An out-of-scope question should say it could not find
+                        that in the document.</p>
+
+                    <label class="chk"><input type="checkbox" data-task="s5"> Step 5 complete</label>
+                </div>
+            </div>
+
+            <!-- ==================== STEP 6 ==================== -->
+            <div class="task" id="step6">
+                <div class="task-head">
+                    <div class="task-num">6</div>
+                    <div class="task-title">Wrap it in a web API</div>
+                </div>
+                <div class="task-body">
+                    <div class="goal"><b>Goal:</b> Make it callable from a browser, an app, or a
+                        colleague — and upload <em>your own</em> PDF.</div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">step6_api.py</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code py">"""
+STEP 6 - Put the RAG pipeline behind a web API.
+
+Run:  uvicorn step6_api:app --port 8001
+Then open:  http://127.0.0.1:8001/docs
+"""
+
+import os
+import shutil
+from pathlib import Path
+from typing import List
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from pydantic import BaseModel
+
+from langchain_community.document_loaders import PyPDFLoader, TextLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
+
+load_dotenv()
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+CHROMA_DIR = "./chroma_db"
+COLLECTION = "workshop"
+DATA_DIR = Path("./data")
+CHUNK_SIZE = 700
+CHUNK_OVERLAP = 100
+
+ANSWER_TEMPLATE = """Answer the question using ONLY the context below.
+If the context does not contain the answer, say
+"I could not find that in the document." Do not use outside knowledge.
+Cite the chunk id you used in square brackets.
+
+Context:
+{context}
+
+Question: {question}
+
+Answer:"""
+
+app = FastAPI(title="AI Workshop RAG API", version="1.0.0")
+
+# Loaded ONCE at startup. Loading it per request would add seconds to every call.
+embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+
+
+def get_vectorstore() -&gt; Chroma:
+    return Chroma(collection_name=COLLECTION, persist_directory=CHROMA_DIR,
+                  embedding_function=embeddings)
+
+
+def get_llm() -&gt; ChatGroq:
+    if not GROQ_API_KEY:
+        raise HTTPException(status_code=500, detail="GROQ_API_KEY is not set")
+    return ChatGroq(api_key=GROQ_API_KEY, model=GROQ_MODEL, temperature=0)
+
+
+class QueryRequest(BaseModel):
+    query: str
+    top_k: int = 3
+
+
+class SourceChunk(BaseModel):
+    chunk_id: str
+    page: int
+    distance: float
+    content: str
+
+
+class QueryResponse(BaseModel):
+    answer: str
+    sources: List[SourceChunk]
+
+
+class UploadResponse(BaseModel):
+    filename: str
+    pages: int
+    chunks_added: int
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "chunks": get_vectorstore()._collection.count()}
+
+
+@app.post("/upload", response_model=UploadResponse)
+async def upload(file: UploadFile = File(...)):
+    """Upload a PDF or text file: it is chunked and stored automatically."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Keep only the base name. The client controls this value, and a name like
+    # "../../step6_api.py" would otherwise overwrite our own source code.
+    safe_name = Path(file.filename).name
+    suffix = Path(safe_name).suffix.lower()
+    if suffix not in [".pdf", ".txt", ".md", ".log"]:
+        raise HTTPException(status_code=400, detail=f"Unsupported type: {suffix}")
+
+    dest = DATA_DIR / safe_name
+    with open(dest, "wb") as out:
+        shutil.copyfileobj(file.file, out)
+
+    if suffix == ".pdf":
+        docs = PyPDFLoader(str(dest)).load()
+    else:
+        docs = TextLoader(str(dest), encoding="utf-8").load()
+
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP,
+        separators=["\n\n", "\n", " ", ""],
+    )
+    chunks = splitter.split_documents(docs)
+    if not chunks:
+        raise HTTPException(status_code=400,
+                            detail="No text found. A scanned PDF needs OCR.")
+
+    stem = Path(safe_name).stem
+    for i, chunk in enumerate(chunks):
+        chunk.metadata = {
+            "chunk_id": f"{stem}-chunk-{i}",
+            "source": safe_name,
+            "page": chunk.metadata.get("page", 0) + 1,
+        }
+
+    get_vectorstore().add_texts(
+        texts=[c.page_content for c in chunks],
+        metadatas=[c.metadata for c in chunks],
+        ids=[c.metadata["chunk_id"] for c in chunks],
+    )
+    return UploadResponse(filename=safe_name, pages=len(docs),
+                          chunks_added=len(chunks))
+
+
+@app.post("/query", response_model=QueryResponse)
+def query(payload: QueryRequest):
+    """Retrieve -&gt; Augment -&gt; Generate, exactly like step5_rag.py."""
+    vectorstore = get_vectorstore()
+    if vectorstore._collection.count() == 0:
+        raise HTTPException(status_code=400, detail="No documents. Upload one first.")
+
+    results = vectorstore.similarity_search_with_score(payload.query, k=payload.top_k)
+
+    context = "\n\n---\n\n".join(
+        f"[{doc.metadata['chunk_id']}]\n{doc.page_content}" for doc, _ in results
+    )
+    prompt = ANSWER_TEMPLATE.format(context=context, question=payload.query)
+    answer = get_llm().invoke(prompt).content.strip()
+
+    return QueryResponse(
+        answer=answer,
+        sources=[
+            SourceChunk(chunk_id=doc.metadata["chunk_id"],
+                        page=doc.metadata["page"],
+                        distance=float(distance),
+                        content=doc.page_content[:300])
+            for doc, distance in results
+        ],
+    )</pre>
+                    </div>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">start the server</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code plain">uvicorn step6_api:app --port 8001</pre>
+                    </div>
+
+                    <div class="box warn">
+                        <div class="box-title"><i class="fa-solid fa-circle-exclamation"></i> Three things about this
+                            command</div>
+                        <ul style="margin-bottom:0">
+                            <li><strong>Not <code>python step6_api.py</code>.</strong> That prints
+                                nothing and exits — the file has no <code>main()</code>, it only
+                                defines <code>app</code>, which the server needs.</li>
+                            <li><strong>Port 8001, not 8000.</strong> On Windows, 8000 is often
+                                already taken and you get
+                                <code>WinError 10013 ... access permissions</code>. If 8001 is busy
+                                too, try 8002.</li>
+                            <li><strong>No <code>--reload</code>.</strong> The embedding model loads
+                                at import, so reload takes ~20 s and looks frozen. Edit the file,
+                                then stop with <kbd class="kbd">Ctrl</kbd>+<kbd class="kbd">C</kbd>
+                                and start again.</li>
+                        </ul>
+                    </div>
+
+                    <p>Wait for <code>Application startup complete</code>, then open
+                        <a href="http://127.0.0.1:8001/docs"
+                            target="_blank">http://127.0.0.1:8001/docs</a>. FastAPI generated that
+                        page from your type hints — you wrote no HTML.</p>
+
+                    <ol>
+                        <li><code>GET /health</code> → Try it out → Execute.</li>
+                        <li><code>POST /upload</code> → choose a file → Execute.
+                            <strong>Use your own PDF here.</strong></li>
+                        <li><code>POST /query</code> → paste the body below → Execute.
+                            You can also try the five questions from Step 4.</li>
+                    </ol>
+
+                    <div class="win">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">body for POST /query</span>
+                            <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <pre class="code plain">{
+  "query": "what do they do when motivation is low?",
+  "top_k": 3
+}</pre>
+                    </div>
+
+                    <div class="win term">
+                        <div class="win-head">
+                            <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+                            <span class="win-name">expected</span>
+                        </div>
+                        <pre class="code plain">GET  /health  ->  {"status": "ok", "chunks": 8}
+
+POST /upload  ->  {"filename": "7_things.pdf", "pages": 2, "chunks_added": 8}
+
+POST /query   ->  {
+  "answer": "They keep going when motivation is low, using discipline,
+             routine, and small steps. [7_things-chunk-5]",
+  "sources": [
+    { "chunk_id": "7_things-chunk-5", "page": 2, "distance": 0.545,
+      "content": "inspired before taking action, but mentally strong people..." }
+  ]
+}</pre>
+                    </div>
+
+                    <h4>Four decisions worth noticing</h4>
+                    <ul>
+                        <li><strong>Embedding model loaded once at module level</strong> — per-request
+                            loading would add seconds to every call. The most common performance
+                            mistake in student RAG projects.</li>
+                        <li><strong><code>Path(file.filename).name</code></strong> — the client
+                            controls the filename, and <code>../../step6_api.py</code> would
+                            otherwise overwrite your own code. <em>Never trust a client-supplied
+                                path.</em></li>
+                        <li><strong>Allow-list + empty check</strong> — rejects <code>.exe</code> and
+                            scanned PDFs with a clean <code>400</code> instead of a crash.</li>
+                        <li><strong><code>sources</code> in the response</strong> — the caller gets
+                            the evidence (chunk id, page, distance), not just the conclusion.</li>
+                    </ul>
+
+                    <label class="chk"><input type="checkbox" data-task="s6"> Step 6 complete</label>
+                </div>
+            </div>
+
+            <!-- ==================== REFERENCE ==================== -->
+            <h2 id="knobs">Tuning Knobs</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:170px">Knob</th>
+                        <th style="width:90px">Here</th>
+                        <th>Effect</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>CHUNK_SIZE</code></td>
+                        <td>700</td>
+                        <td>Bigger = more context per hit, blurrier vector. Smaller = sharper
+                            retrieval, but risks cutting a fact from its subject. Try 120 and watch
+                            it break.</td>
+                    </tr>
+                    <tr>
+                        <td><code>CHUNK_OVERLAP</code></td>
+                        <td>100</td>
+                        <td>Insurance against a sentence landing on a boundary.</td>
+                    </tr>
+                    <tr>
+                        <td><code>TOP_K</code></td>
+                        <td>3</td>
+                        <td>More chunks = better recall, more tokens, more cost, more distraction.</td>
+                    </tr>
+                    <tr>
+                        <td><code>temperature</code></td>
+                        <td>0</td>
+                        <td>Keep at 0 for factual work. Raise only for varied phrasing.</td>
+                    </tr>
+                    <tr>
+                        <td>Embedding model</td>
+                        <td>MiniLM-L6</td>
+                        <td>Bigger retrieves better, runs slower. Changing it invalidates your whole
+                            index — re-embed everything.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>What costs money:</strong> only generation. Embedding and search run
+                locally and are free — so <code>TOP_K</code> directly controls your bill.</p>
+
+            <h2 id="limits">Limits of RAG</h2>
+            <p>RAG reduces hallucination. It does not abolish it.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:230px">Limit</th>
+                        <th>In practice</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Retrieval is the ceiling</strong></td>
+                        <td>If the right chunk is not retrieved, no prompt can save you. When an
+                            answer is wrong, look at <em>what was retrieved</em> before touching the
+                            prompt.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Garbage in, garbage out</strong></td>
+                        <td>Scanned PDFs give zero text. Tables get flattened into loose words,
+                            because a PDF stores positioned text, not structure.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>No whole-corpus questions</strong></td>
+                        <td>"What are the themes across all 400 documents?" cannot be answered from
+                            3 chunks. RAG is good at <em>local</em> questions.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Weak multi-hop reasoning</strong></td>
+                        <td>Questions needing two separate facts joined together rarely get both in
+                            one retrieval pass.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Stale index</strong></td>
+                        <td>The database does not know your document changed. Re-indexing is your
+                            job.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Privacy</strong></td>
+                        <td>Retrieved chunks go to a third-party API. Your <em>embeddings</em> stay
+                            local — only generation leaves the machine.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="box tip">
+                <div class="box-title"><i class="fa-solid fa-flag-checkered"></i> Where to go next</div>
+                <p><strong>Hybrid search</strong> (vectors + keywords, since vectors are weak at
+                    exact IDs) · <strong>re-ranking</strong> (fetch 20 cheaply, pick the best 3
+                    carefully) · <strong>better PDF parsing</strong> that preserves tables ·
+                    <strong>evaluation</strong> — a set of question/answer pairs to measure your
+                    retrieval hit rate. Without that last one you are tuning blind.</p>
+            </div>
+
+            <div class="footer">
+                <p><strong>AI Workshop — From a Chatbot to RAG.</strong> Print to PDF from your
+                    browser for a handout; the sidebar and buttons hide automatically.</p>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const rawCode = new WeakMap();
+
+        function copyCode(btn) {
+            const pre = btn.closest('.win').querySelector('pre.code');
+            const text = rawCode.get(pre) ?? pre.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check" style="color:#27c93f"></i>';
+                setTimeout(() => { btn.innerHTML = original; }, 1600);
+            }).catch(() => alert('Copy failed. Select the text manually.'));
+        }
+
+        const KEYWORDS = ['def', 'class', 'return', 'if', 'elif', 'else', 'for', 'while', 'in',
+            'not', 'and', 'or', 'import', 'from', 'as', 'with', 'try', 'except',
+            'finally', 'raise', 'pass', 'break', 'continue', 'None', 'True',
+            'False', 'lambda', 'async', 'await', 'global', 'is', 'del', 'yield',
+            'assert', 'print'];
+
+        const TOKEN_RE = new RegExp(
+            '("""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\'|"(?:[^"\\\\\\n]|\\\\.)*"|\'(?:[^\'\\\\\\n]|\\\\.)*\'|#[^\\n]*)' +
+            '|\\b(' + KEYWORDS.join('|') + ')\\b' +
+            '|(@[A-Za-z_][\\w.]*)' +
+            '|\\b(\\d+\\.?\\d*)\\b',
+            'g'
+        );
+
+        function escapeHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        document.querySelectorAll('pre.code').forEach(pre => {
+            rawCode.set(pre, pre.textContent);
+            if (!pre.classList.contains('py')) return;
+
+            pre.innerHTML = escapeHtml(pre.textContent).replace(TOKEN_RE, (m, sc, kw, dec, num) => {
+                if (sc !== undefined) return '<span class="' + (sc.startsWith('#') ? 't-com' : 't-str') + '">' + sc + '</span>';
+                if (kw !== undefined) return '<span class="t-kw">' + kw + '</span>';
+                if (dec !== undefined) return '<span class="t-dec">' + dec + '</span>';
+                if (num !== undefined) return '<span class="t-num">' + num + '</span>';
+                return m;
+            });
+        });
+
+        const links = [...document.querySelectorAll('.sidebar a')];
+        const targets = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+
+        function syncNav() {
+            let current = targets[0];
+            for (const t of targets) if (t.getBoundingClientRect().top <= 130) current = t;
+            links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+        }
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => { syncNav(); ticking = false; });
+        }, { passive: true });
+        syncNav();
+
+        document.querySelectorAll('.chk input').forEach(box => {
+            const key = 'aiws-' + box.dataset.task;
+            box.checked = localStorage.getItem(key) === '1';
+            box.closest('.chk').classList.toggle('done', box.checked);
+            box.addEventListener('change', () => {
+                localStorage.setItem(key, box.checked ? '1' : '0');
+                box.closest('.chk').classList.toggle('done', box.checked);
+            });
+        });
+
+        /* ---------- RUN: play expected output like a live cmd.exe ---------- */
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+        const CMD_PROMPT = 'D:\\rag_lab>';
+
+        function termCommand(termWin) {
+            if (termWin.dataset.cmd) return termWin.dataset.cmd;
+            const name = (termWin.querySelector('.win-name')?.textContent || '').trim();
+            if (name === 'expected') return 'uvicorn step6_api:app --port 8001';
+            if (name === 'the real prompt (trimmed)') return 'python step5_rag.py';
+            return name || 'python';
+        }
+
+        function dropCursor(pre) {
+            pre.querySelectorAll('.term-cursor').forEach(c => c.remove());
+        }
+
+        function appendCursor(pre) {
+            dropCursor(pre);
+            const c = document.createElement('span');
+            c.className = 'term-cursor';
+            c.textContent = '_';
+            pre.appendChild(c);
+            pre.scrollTop = pre.scrollHeight;
+        }
+
+        function renderSession(pre, cmd, output, cursor) {
+            const body = (output || '').replace(/\n$/, '');
+            pre.textContent = CMD_PROMPT + cmd + (body ? '\n' + body : '') + '\n';
+            if (cursor) appendCursor(pre);
+        }
+
+        function setPlaceholder(termWin) {
+            const pre = termWin.querySelector('pre.code');
+            pre.textContent = CMD_PROMPT;
+            appendCursor(pre);
+        }
+
+        async function typeChars(pre, text, msPerChar) {
+            dropCursor(pre);
+            for (let i = 0; i < text.length; i++) {
+                pre.appendChild(document.createTextNode(text[i]));
+                appendCursor(pre);
+                await sleep(msPerChar);
+                dropCursor(pre);
+            }
+            appendCursor(pre);
+        }
+
+        function dumpLine(pre, line) {
+            dropCursor(pre);
+            pre.appendChild(document.createTextNode(line + '\n'));
+            appendCursor(pre);
+        }
+
+        async function playTerm(termWin, btn) {
+            const pre = termWin.querySelector('pre.code');
+            const full = rawCode.get(pre);
+            if (!full || termWin.dataset.playing === '1') return;
+            termWin.dataset.playing = '1';
+            termWin.classList.add('running');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> RUNNING';
+            }
+            termWin.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            await sleep(200);
+
+            const cmd = termCommand(termWin);
+            const slowCmd = /step3_embed|step5_rag|step6|uvicorn/i.test(cmd);
+            pre.textContent = '';
+            pre.appendChild(document.createTextNode(CMD_PROMPT));
+            appendCursor(pre);
+            await sleep(160);
+            await typeChars(pre, cmd, 32);
+            await sleep(180);
+            dropCursor(pre);
+            pre.appendChild(document.createTextNode('\n'));
+            appendCursor(pre);
+            await sleep(slowCmd ? 1000 : 320);
+
+            const lines = full.replace(/\n$/, '').split('\n');
+            for (const line of lines) {
+                const isPrompt = /^(You >|Search >)/.test(line);
+                const isBot = /^(Bot >|  Answer:)/.test(line);
+                const isLoad = /Loading embedding|Loading weights/i.test(line);
+
+                if (isPrompt) {
+                    let cut = line.indexOf('>') + 1;
+                    if (line[cut] === ' ') cut += 1;
+                    dropCursor(pre);
+                    pre.appendChild(document.createTextNode(line.slice(0, cut)));
+                    appendCursor(pre);
+                    await sleep(220);
+                    await typeChars(pre, line.slice(cut), 42);
+                    dropCursor(pre);
+                    pre.appendChild(document.createTextNode('\n'));
+                    appendCursor(pre);
+                    await sleep(280);
+                    continue;
+                }
+
+                if (isBot) await sleep(420);
+                dumpLine(pre, line);
+                if (isLoad) await sleep(400);
+                else await sleep(line === '' ? 22 : 55);
+            }
+
+            termWin.dataset.playing = '0';
+            termWin.classList.remove('running');
+            if (btn) {
+                btn.disabled = false;
+                btn.classList.add('done');
+                btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> RUN AGAIN';
+            }
+        }
+
+        document.querySelectorAll('.win.term').forEach(termWin => {
+            termWin.dataset.cmd = termCommand(termWin);
+            const nameEl = termWin.querySelector('.win-name');
+            if (nameEl) nameEl.textContent = 'Command Prompt';
+            setPlaceholder(termWin);
+            const cap = document.createElement('p');
+            cap.className = 'term-caption';
+            cap.textContent = 'Preview — this does not execute Python on your PC.';
+            termWin.after(cap);
+            const head = termWin.querySelector('.win-head');
+            const replay = document.createElement('button');
+            replay.className = 'run-btn';
+            replay.type = 'button';
+            replay.innerHTML = '<i class="fa-solid fa-play"></i> RUN';
+            replay.addEventListener('click', () => playTerm(termWin, replay));
+            head.appendChild(replay);
+            termWin._runBtn = replay;
+        });
+
+        document.querySelectorAll('pre.code.py').forEach(pre => {
+            const srcWin = pre.closest('.win');
+            const task = srcWin.closest('.task');
+            if (!task) return;
+            const terms = [...task.querySelectorAll('.win.term')];
+            if (!terms.length) return;
+            const head = srcWin.querySelector('.win-head');
+            const btn = document.createElement('button');
+            btn.className = 'run-btn';
+            btn.type = 'button';
+            btn.innerHTML = '<i class="fa-solid fa-play"></i> RUN';
+            btn.addEventListener('click', async () => {
+                if (terms[0].dataset.playing === '1') return;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> RUNNING';
+                await playTerm(terms[0], terms[0]._runBtn);
+                btn.disabled = false;
+                btn.classList.add('done');
+                btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> RUN AGAIN';
+            });
+            head.appendChild(btn);
+        });
+
+        window.addEventListener('beforeprint', () => {
+            document.querySelectorAll('.win.term').forEach(termWin => {
+                const pre = termWin.querySelector('pre.code');
+                const full = rawCode.get(pre);
+                if (full) renderSession(pre, termCommand(termWin), full, false);
+            });
+        });
+    </script>
+</body>
+
+</html>
